@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>صالون عبد الرحمان - الحجز والبطاقة الرقمية</title>
+<meta name="claude:search" content="نظام حجز مواعيد إلكتروني لمحل حلاقة مع بطاقة ولاء رقمية: خصم في الزيارة السادسة وحلاقة مجانية في العاشرة. لوحة تحكم للحلاق وإرسال رقم البطاقة عبر واتساب.">
+<meta name="description" content="حجز مواعيد الحلاقة وبطاقة الولاء الرقمية">
+<style>
+  :root {
+    --navy: #0b1f4a;
+    --navy-deep: #071434;
+    --red: #e11d2e;
+    --red-dark: #a8121f;
+    --white: #ffffff;
+    --bg: #f4f7fc;
+    --surface: #ffffff;
+    --text: #0b1f4a;
+    --muted: #5d6b8a;
+    --border: #d6deee;
+    --ok: #1a8f5a;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  :root { padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
+  body {
+    margin: 0; color: var(--text); background: var(--bg);
+    font-family: "Segoe UI", Tahoma, Arial, sans-serif; line-height: 1.6; min-height: 100vh;
+  }
+
+  /* ---------- Header ---------- */
+  header {
+    position: relative; text-align: center; padding: 26px 16px 22px; background: var(--white);
+    border-bottom: 4px solid var(--red); overflow: hidden;
+  }
+  header::after {
+    content: ""; position: absolute; left: 0; right: 0; bottom: -4px; height: 14px;
+    background: linear-gradient(90deg, var(--navy) 0 40%, var(--red) 40% 60%, var(--navy) 60%);
+  }
+  .pole-scene { perspective: 600px; height: 150px; width: 110px; margin: 0 auto 6px; position: relative; }
+  .pole {
+    position: absolute; left: 50%; top: 14px; width: 54px; height: 122px; margin-left: -27px;
+    transform-style: preserve-3d; transform: rotateX(-12deg);
+  }
+  .pole .body {
+    position: absolute; inset: 0; border-radius: 28px; overflow: hidden;
+    background:
+      linear-gradient(90deg, rgba(0,0,0,.45) 0%, rgba(255,255,255,0) 22%, rgba(255,255,255,.55) 38%, rgba(255,255,255,0) 52%, rgba(0,0,0,.35) 100%),
+      repeating-linear-gradient(-55deg, var(--red) 0 14px, var(--white) 14px 28px, var(--navy) 28px 42px);
+    background-size: 100% 100%, 60px 60px;
+    box-shadow: inset 0 0 0 2px rgba(255,255,255,.35), 0 10px 22px rgba(11,31,74,.35);
+    animation: spin 3.2s linear infinite;
+  }
+  @keyframes spin {
+    from { background-position: 0 0, 0 0; }
+    to { background-position: 0 0, 0 -60px; }
+  }
+  .pole .cap {
+    position: absolute; left: -4px; right: -4px; height: 16px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #ffffff, #c9d3e8 55%, #7d8bab);
+    box-shadow: 0 4px 8px rgba(0,0,0,.25);
+  }
+  .pole .cap.top { top: -8px; }
+  .pole .cap.bottom { bottom: -8px; }
+  .pole .base {
+    position: absolute; left: -14px; right: -14px; bottom: -22px; height: 14px; border-radius: 10px;
+    background: linear-gradient(180deg, var(--navy), var(--navy-deep)); box-shadow: 0 6px 12px rgba(0,0,0,.3);
+  }
+  .pole-wrap { perspective: 500px; text-align: center; margin-bottom: 4px; }
+  .pole-emoji {
+    display: inline-block; font-size: 84px; line-height: 1;
+    filter: drop-shadow(0 12px 10px rgba(11,31,74,.35));
+    animation: spin3d 4s ease-in-out infinite;
+  }
+  @keyframes spin3d {
+    0%, 100% { transform: rotateY(-20deg) rotateX(6deg); }
+    50% { transform: rotateY(20deg) rotateX(-6deg); }
+  }
+  header h1 { margin: 0; font-size: 1.9rem; color: var(--navy); font-weight: 800; letter-spacing: .5px; }
+  header h1 span { color: var(--red); }
+  header p { margin: 6px 0 0; color: var(--muted); font-size: .95rem; }
+  .ribbon {
+    display: inline-block; margin-top: 12px; padding: 5px 18px; background: var(--red); color: var(--white);
+    font-weight: 700; font-size: .85rem; border-radius: 4px; transform: skewX(-12deg); box-shadow: 0 4px 10px rgba(225,29,46,.3);
+  }
+  .ribbon > span { display: inline-block; transform: skewX(12deg); }
+
+  /* ---------- Nav ---------- */
+  nav { display: flex; gap: 8px; justify-content: center; padding: 22px 14px 6px; flex-wrap: wrap; }
+  nav button {
+    border: 2px solid var(--navy); background: var(--white); color: var(--navy);
+    padding: 8px 18px; border-radius: 999px; cursor: pointer; font: inherit; font-weight: 700; transition: all .2s;
+  }
+  nav button:hover { border-color: var(--red); color: var(--red); }
+  nav button.active { background: var(--navy); color: var(--white); border-color: var(--navy); box-shadow: 0 4px 14px rgba(11,31,74,.3); }
+
+  main { max-width: 760px; margin: 0 auto; padding: 8px 16px 48px; }
+  section.card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+    padding: 20px; margin-bottom: 16px; box-shadow: 0 6px 18px rgba(11,31,74,.08);
+    position: relative; overflow: hidden;
+  }
+  section.card::before { content: ""; position: absolute; top: 0; right: 0; width: 6px; height: 100%; background: var(--red); }
+  h2 { font-size: 1.15rem; margin: 0 0 14px; color: var(--navy); }
+  h2 span.num {
+    display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px;
+    background: var(--navy); color: var(--white); border-radius: 50%; font-size: .85rem; margin-left: 8px;
+  }
+  label { display: block; font-size: .9rem; color: var(--muted); margin: 12px 0 4px; }
+  input {
+    width: 100%; padding: 11px 12px; border-radius: 10px; border: 1px solid var(--border);
+    background: var(--white); color: var(--text); font: inherit;
+  }
+  input:focus { outline: none; border-color: var(--red); box-shadow: 0 0 0 3px rgba(225,29,46,.18); }
+  .services { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; }
+  .service {
+    border: 2px solid var(--border); border-radius: 14px; padding: 14px; cursor: pointer;
+    background: var(--white); color: var(--text); text-align: right; font: inherit; transition: all .2s;
+  }
+  .service:hover { border-color: var(--navy); }
+  .service.selected { border-color: var(--red); background: #fff3f4; }
+  .service strong { display: block; font-size: 1.02rem; color: var(--navy); }
+  .service span { color: var(--muted); font-size: .9rem; }
+  .slots { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; }
+  .slot {
+    padding: 9px; border-radius: 10px; border: 1px solid var(--border);
+    background: var(--white); color: var(--navy); cursor: pointer; font: inherit; font-weight: 600;
+  }
+  .slot:hover:not(:disabled) { border-color: var(--red); }
+  .slot.selected { background: var(--red); color: var(--white); border-color: var(--red); box-shadow: 0 4px 12px rgba(225,29,46,.35); }
+  .slot:disabled { opacity: .35; cursor: not-allowed; text-decoration: line-through; }
+  button.primary {
+    width: 100%; margin-top: 18px; padding: 13px; border: 0; border-radius: 12px;
+    background: linear-gradient(90deg, var(--red), var(--red-dark)); color: var(--white);
+    font: inherit; font-weight: 800; font-size: 1.05rem; cursor: pointer; box-shadow: 0 6px 18px rgba(225,29,46,.3);
+  }
+  button.primary:disabled { opacity: .5; cursor: not-allowed; }
+  .msg { margin-top: 12px; font-weight: 600; }
+  .msg.ok { color: var(--ok); } .msg.err { color: var(--red); }
+  .empty { color: var(--muted); text-align: center; padding: 16px; }
+
+  /* ---------- Loyalty card ---------- */
+  .loyalty {
+    background: linear-gradient(135deg, var(--red) 0%, var(--red-dark) 40%, var(--navy) 100%);
+    color: var(--white); border-radius: 18px; padding: 20px;
+    box-shadow: 0 12px 28px rgba(11,31,74,.35); border: 1px solid rgba(255,255,255,.25);
+  }
+  .loyalty h3 { margin: 0 0 4px; font-size: 1.3rem; }
+  .loyalty .brand { font-size: .8rem; opacity: .9; letter-spacing: 1px; }
+  .loyalty .num-line { font-size: .95rem; letter-spacing: 2px; margin-top: 6px; font-weight: 700; }
+  .stamps { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin: 16px 0 10px; }
+  .stamp {
+    aspect-ratio: 1; border-radius: 50%; border: 2px dashed rgba(255,255,255,.65);
+    display: flex; align-items: center; justify-content: center; font-size: .9rem; font-weight: 700; background: rgba(0,0,0,.15);
+  }
+  .stamp.done { background: var(--white); color: var(--red); border-style: solid; border-color: var(--white); }
+  .stamp.reward { box-shadow: 0 0 0 3px rgba(255,255,255,.3); }
+  .rules { font-size: .88rem; opacity: .95; }
+  .row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 12px 0; border-bottom: 1px solid var(--border); flex-wrap: wrap; }
+  .row:last-child { border-bottom: 0; }
+  .row .muted { color: var(--muted); font-size: .88rem; }
+  .badge { font-size: .8rem; padding: 2px 10px; border-radius: 999px; background: var(--navy); color: var(--white); }
+  .badge.red { background: var(--red); }
+  .small-btn {
+    display: inline-block; padding: 7px 13px; border-radius: 8px; border: 2px solid var(--navy);
+    background: var(--white); color: var(--navy); cursor: pointer; font: inherit; font-weight: 600; text-decoration: none; font-size: .9rem;
+  }
+  .small-btn:hover { background: var(--navy); color: var(--white); }
+  .small-btn.done { border-color: var(--ok); color: var(--ok); }
+  .small-btn.red { border-color: var(--red); color: var(--red); }
+  .small-btn.red:hover { background: var(--red); color: var(--white); }
+  .hidden { display: none; }
+  .pin-row { display: flex; gap: 8px; }
+  .pin-row input { flex: 1; }
+  .pin-row button {
+    padding: 11px 18px; border-radius: 10px; border: 0; background: var(--navy); color: var(--white);
+    cursor: pointer; font: inherit; font-weight: 700;
+  }
+  footer { text-align: center; color: var(--muted); font-size: .85rem; padding: 0 16px 28px; }
+  footer .dots { color: var(--red); letter-spacing: 4px; font-weight: 700; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="pole-wrap"><div class="pole-emoji">💈</div></div>
+  <h1>صالون <span>عبد الرحمان</span></h1>
+  <p>احجز موعدك إلكترونيا وتابع بطاقتك الرقمية</p>
+  <div class="ribbon"><span>الزيارة السادسة بخصم 50% · العاشرة مجانا</span></div>
+</header>
+
+<nav>
+  <button class="active" data-tab="book">حجز موعد</button>
+  <button data-tab="card">بطاقتي</button>
+  <button data-tab="admin">لوحة الحلاق</button>
+</nav>
+
+<main>
+
+  <!-- BOOKING TAB -->
+  <div id="tab-book">
+    <section class="card">
+      <h2><span class="num">1</span>اختر الخدمة</h2>
+      <div class="services" id="services"></div>
+    </section>
+
+    <section class="card">
+      <h2><span class="num">2</span>اختر التاريخ والوقت</h2>
+      <label for="date">التاريخ</label>
+      <input type="date" id="date">
+      <label>الوقت</label>
+      <div class="slots" id="slots"><div class="empty">اختر التاريخ أولا</div></div>
+    </section>
+
+    <section class="card">
+      <h2><span class="num">3</span>معلوماتك</h2>
+      <label for="cname">الاسم</label>
+      <input type="text" id="cname" placeholder="مثلا: يوسف">
+      <label for="cphone">رقم الهاتف</label>
+      <input type="tel" id="cphone" placeholder="05 00 00 00 00" inputmode="tel">
+      <button class="primary" id="confirmBtn">تأكيد الحجز</button>
+      <div class="msg" id="bookMsg"></div>
+    </section>
+  </div>
+
+  <!-- CARD TAB -->
+  <div id="tab-card" class="hidden">
+    <section class="card">
+      <h2>بطاقة الولاء الرقمية</h2>
+      <label for="lookupPhone">أدخل رقم هاتفك أو رقم بطاقتك</label>
+      <div class="pin-row">
+        <input type="text" id="lookupPhone" placeholder="الهاتف أو رقم البطاقة" inputmode="tel">
+        <button id="lookupBtn">عرض</button>
+      </div>
+      <div id="cardView" class="hidden" style="margin-top:16px"></div>
+      <div class="msg err" id="cardMsg"></div>
+    </section>
+  </div>
+
+  <!-- ADMIN TAB -->
+  <div id="tab-admin" class="hidden">
+    <section class="card">
+      <h2>حجوزات اليوم</h2>
+      <div class="pin-row" style="margin-bottom:10px">
+        <input type="date" id="adminDate">
+      </div>
+      <div id="adminList"></div>
+    </section>
+  </div>
+
+</main>
+
+<footer>
+  <div class="dots">● ● ●</div>
+  <div>صالون عبد الرحمان · للحجز والاستفسار واتساب 0774093467</div>
+</footer>
+
+<script>
+(function () {
+  // ----- Settings (edit here) -----
+  const SERVICES = [
+    { id: "coupe", name: "قص شعر", price: 500, minutes: 30 },
+    { id: "barbe", name: "تصفيف لحية", price: 300, minutes: 20 },
+    { id: "complet", name: "قص + لحية", price: 600, minutes: 50 },
+    { id: "enfant", name: "قص أطفال", price: 400, minutes: 25 }
+  ];
+  const OPEN_HOUR = 9, CLOSE_HOUR = 20, SLOT_MIN = 30;
+  const CYCLE = 10;        // loyalty cycle length
+  const HALF_AT = 6;       // visit number in cycle getting 50% off
+  const FREE_AT = 10;      // visit number in cycle that is free
+  const STORE_KEY = "barber_booking_v2";
+  const SHOP_PHONE = "0774093467"; // واتساب الصالون
+
+  // ----- Storage (per browser, safe if unavailable) -----
+  let db = { bookings: [], cards: {} };
+  try {
+    const raw = localStorage.getItem(STORE_KEY);
+    if (raw) db = JSON.parse(raw);
+  } catch (e) { /* storage unavailable: work in memory */ }
+  function save() {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(db)); } catch (e) {}
+  }
+
+  // ----- Helpers -----
+  const $ = (id) => document.getElementById(id);
+  const pad = (n) => String(n).padStart(2, "0");
+  const normPhone = (p) => (p || "").replace(/\D/g, "");
+  const todayStr = () => {
+    const d = new Date();
+    return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+  };
+  function nextDiscount(visitsDone) {
+    const pos = (visitsDone % CYCLE) + 1;
+    if (pos === FREE_AT) return { pct: 100, label: "مجانا" };
+    if (pos === HALF_AT) return { pct: 50, label: "خصم 50%" };
+    return { pct: 0, label: "بدون خصم" };
+  }
+  function priceAfterDiscount(price, pct) {
+    return Math.round(price * (1 - pct / 100));
+  }
+  function intlPhone(p) {
+    const d = normPhone(p);
+    return d.charAt(0) === "0" ? "213" + d.slice(1) : d;
+  }
+  function waLink(phone, text) {
+    return "https://wa.me/" + intlPhone(phone) + "?text=" + encodeURIComponent(text);
+  }
+  function reminderText(b) {
+    return "مرحبا " + b.name + "، تذكير بموعدك في صالون عبد الرحمان يوم " + b.date + " الساعة " + b.time + ". نراك قريبا!";
+  }
+  function cardMessage(name, number) {
+    return "مرحبا " + name + "، شكرا لزيارتك صالون عبد الرحمان.\nرقم بطاقة الولاء الخاصة بك: " + number +
+      "\nتابع زياراتك وخصوماتك من الموقع في تبويب بطاقتي بإدخال هذا الرقم.";
+  }
+  function getCard(phone) {
+    if (!db.cards[phone]) db.cards[phone] = { name: "", visits: 0, number: null, sent: false };
+    return db.cards[phone];
+  }
+  function newCardNumber() {
+    let n;
+    do { n = "ABR" + String(Math.floor(100000 + Math.random() * 900000)); }
+    while (Object.values(db.cards).some((c) => c.number === n));
+    return n;
+  }
+
+  // ----- Tabs -----
+  document.querySelectorAll("nav button").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll("nav button").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      ["book", "card", "admin"].forEach((t) => $("tab-" + t).classList.add("hidden"));
+      $("tab-" + btn.dataset.tab).classList.remove("hidden");
+      if (btn.dataset.tab === "admin") renderAdmin();
+    });
+  });
+
+  // ----- Services -----
+  let selectedService = SERVICES[0].id;
+  function renderServices() {
+    $("services").innerHTML = SERVICES.map((s) =>
+      '<button class="service ' + (s.id === selectedService ? "selected" : "") + '" data-id="' + s.id + '">' +
+      '<strong>' + s.name + '</strong><span>' + s.price + ' دج · ' + s.minutes + ' د</span></button>'
+    ).join("");
+    $("services").querySelectorAll(".service").forEach((el) => {
+      el.addEventListener("click", () => {
+        selectedService = el.dataset.id;
+        renderServices();
+        renderSlots();
+      });
+    });
+  }
+
+  // ----- Slots -----
+  let selectedSlot = null;
+  $("date").min = todayStr();
+  $("date").value = todayStr();
+  $("adminDate").value = todayStr();
+
+  function renderSlots() {
+    const date = $("date").value;
+    if (!date) { $("slots").innerHTML = '<div class="empty">اختر التاريخ أولا</div>'; return; }
+    const taken = new Set(db.bookings.filter((b) => b.date === date && b.status !== "cancelled").map((b) => b.time));
+    const now = new Date();
+    const isToday = date === todayStr();
+    let html = "";
+    for (let h = OPEN_HOUR; h < CLOSE_HOUR; h++) {
+      for (let m = 0; m < 60; m += SLOT_MIN) {
+        const t = pad(h) + ":" + pad(m);
+        const past = isToday && (h < now.getHours() || (h === now.getHours() && m <= now.getMinutes()));
+        const disabled = taken.has(t) || past;
+        html += '<button class="slot ' + (selectedSlot === t ? "selected" : "") + '" data-t="' + t + '" ' +
+                (disabled ? "disabled" : "") + '>' + t + '</button>';
+      }
+    }
+    $("slots").innerHTML = html;
+    $("slots").querySelectorAll(".slot").forEach((el) => {
+      el.addEventListener("click", () => {
+        selectedSlot = el.dataset.t;
+        renderSlots();
+      });
+    });
+  }
+  $("date").addEventListener("change", () => { selectedSlot = null; renderSlots(); });
+
+  // ----- Booking -----
+  $("confirmBtn").addEventListener("click", () => {
+    const name = $("cname").value.trim();
+    const phone = normPhone($("cphone").value);
+    const msg = $("bookMsg");
+    msg.className = "msg";
+    msg.textContent = "";
+    if (!name) { msg.classList.add("err"); msg.textContent = "أدخل اسمك"; return; }
+    if (phone.length < 9) { msg.classList.add("err"); msg.textContent = "أدخل رقم هاتف صحيح"; return; }
+    if (!$("date").value || !selectedSlot) { msg.classList.add("err"); msg.textContent = "اختر التاريخ والوقت"; return; }
+    const clash = db.bookings.some((b) => b.date === $("date").value && b.time === selectedSlot && b.status !== "cancelled");
+    if (clash) { msg.classList.add("err"); msg.textContent = "هذا الوقت محجوز، اختر وقتا آخر"; renderSlots(); return; }
+
+    const service = SERVICES.find((s) => s.id === selectedService);
+    const card = getCard(phone);
+    card.name = name;
+    const disc = nextDiscount(card.visits);
+    db.bookings.push({
+      id: Date.now().toString(36),
+      name, phone,
+      service: service.name, price: service.price,
+      date: $("date").value, time: selectedSlot,
+      discount: disc.pct,
+      status: "booked"
+    });
+    save();
+    const finalPrice = priceAfterDiscount(service.price, disc.pct);
+    msg.classList.add("ok");
+    msg.textContent = "تم الحجز: " + service.name + " يوم " + $("date").value + " الساعة " + selectedSlot +
+      " — السعر: " + finalPrice + " دج" + (disc.pct ? " (" + disc.label + ")" : "");
+
+    const a = document.createElement("a");
+    a.className = "small-btn";
+    a.target = "_blank";
+    a.rel = "noopener";
+    a.style.display = "inline-block";
+    a.style.marginTop = "10px";
+    a.href = waLink(SHOP_PHONE, "حجز جديد: " + name + " - " + service.name + " يوم " + $("date").value + " الساعة " + selectedSlot + " - " + phone);
+    a.textContent = "أكد حجزك على واتساب الصالون";
+    msg.appendChild(document.createElement("br"));
+    msg.appendChild(a);
+
+    selectedSlot = null;
+    renderSlots();
+  });
+
+  // ----- Digital card -----
+  function findCard(input) {
+    const digits = normPhone(input);
+    if (digits && db.cards[digits]) return { key: digits, card: db.cards[digits] };
+    const up = (input || "").trim().toUpperCase();
+    const hit = Object.keys(db.cards).find((k) => db.cards[k].number && db.cards[k].number === up);
+    return hit ? { key: hit, card: db.cards[hit] } : null;
+  }
+  function renderCard(input) {
+    const found = findCard(input);
+    if (!found) {
+      $("cardView").classList.add("hidden");
+      $("cardMsg").textContent = "لا توجد بطاقة بهذا الرقم، تأكد من الرقم أو احجز موعدا أولا";
+      return;
+    }
+    const card = found.card;
+    $("cardMsg").textContent = "";
+    const done = card.visits % CYCLE;
+    const next = nextDiscount(card.visits);
+    let stamps = "";
+    for (let i = 1; i <= CYCLE; i++) {
+      const isDone = i <= done;
+      const cls = "stamp " + (isDone ? "done" : "") + (i === FREE_AT ? " reward" : "");
+      stamps += '<div class="' + cls + '">' + (isDone ? "✓" : i) + '</div>';
+    }
+    $("cardView").innerHTML =
+      '<div class="loyalty">' +
+        '<div class="brand">صالون عبد الرحمان · بطاقة ولاء</div>' +
+        '<h3>' + (card.name || "عميلنا العزيز") + '</h3>' +
+        '<div class="num-line">' + (card.number || "بدون رقم بعد") + '</div>' +
+        '<div class="rules">الزيارات: ' + card.visits + ' · الزيارة القادمة: ' + next.label + '</div>' +
+        '<div class="stamps">' + stamps + '</div>' +
+        '<div class="rules">الزيارة ' + HALF_AT + ' بخصم 50% · الزيارة ' + FREE_AT + ' مجانا</div>' +
+      '</div>';
+    $("cardView").classList.remove("hidden");
+  }
+  $("lookupBtn").addEventListener("click", () => renderCard($("lookupPhone").value));
+
+  // ----- Barber admin -----
+  function renderAdmin() {
+    const date = $("adminDate").value || todayStr();
+    const list = db.bookings
+      .filter((b) => b.date === date && b.status !== "cancelled")
+      .sort((a, b) => a.time.localeCompare(b.time));
+    if (!list.length) { $("adminList").innerHTML = '<div class="empty">لا توجد حجوزات لهذا اليوم</div>'; return; }
+    $("adminList").innerHTML = list.map((b) => {
+      const card = getCard(b.phone);
+      const nextVisit = card.visits + 1;
+      const disc = nextDiscount(card.visits);
+      const cardBtn = (card.number && !card.sent)
+        ? '<button class="small-btn red" data-card="' + b.phone + '">أرسل رقم البطاقة</button>'
+        : '';
+      return '<div class="row">' +
+        '<div><strong>' + b.time + '</strong> · ' + b.name + ' · ' + b.service +
+        '<div class="muted">' + b.phone + ' · الزيارة رقم ' + nextVisit +
+        (disc.pct ? ' <span class="badge red">' + disc.label + '</span>' : '') + '</div></div>' +
+        '<div style="display:flex;gap:6px;flex-wrap:wrap">' +
+        '<button class="small-btn ' + (b.status === "done" ? "done" : "") + '" data-id="' + b.id + '">' +
+        (b.status === "done" ? "تمت الخدمة ✓" : "تمت الخدمة") + '</button>' +
+        cardBtn +
+        '<a class="small-btn" target="_blank" rel="noopener" href="' + waLink(b.phone, reminderText(b)) + '">تذكير واتساب</a>' +
+        '</div></div>';
+    }).join("");
+
+    $("adminList").querySelectorAll("button[data-id]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const bk = db.bookings.find((x) => x.id === btn.dataset.id);
+        if (!bk || bk.status === "done") return;
+        bk.status = "done";
+        const card = getCard(bk.phone);
+        card.visits += 1;
+        // first haircut: create the card number so it can be sent to the customer
+        if (card.visits === 1 && !card.number) {
+          card.number = newCardNumber();
+          card.sent = false;
+        }
+        save();
+        renderAdmin();
+      });
+    });
+
+    $("adminList").querySelectorAll("button[data-card]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const phone = btn.dataset.card;
+        const card = getCard(phone);
+        if (!card.number) return;
+        window.open(waLink(phone, cardMessage(card.name || "", card.number)), "_blank", "noopener");
+        card.sent = true;
+        save();
+        renderAdmin();
+      });
+    });
+  }
+  $("adminDate").addEventListener("change", renderAdmin);
+
+  renderServices();
+  renderSlots();
+})();
+</script>
+</body>
+</html>
